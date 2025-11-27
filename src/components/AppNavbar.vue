@@ -66,7 +66,6 @@
                 <li><router-link class="dropdown-item premium-dropdown-item" to="/profile">👤 Profil Saya</router-link></li>
                 <li><router-link class="dropdown-item premium-dropdown-item" to="/settings">⚙️ Pengaturan</router-link></li>
                 <li><router-link class="dropdown-item premium-dropdown-item" to="/scan">📷 Scan Barcode</router-link></li>
-                <li><router-link class="dropdown-item premium-dropdown-item" to="/login-cashier">👨‍💼 Login Kasir</router-link></li>
                 <li><router-link class="dropdown-item premium-dropdown-item" to="/order-history">📝 Riwayat Pesanan</router-link></li>
 
                 <!-- LINK MENU MANAGEMENT -->
