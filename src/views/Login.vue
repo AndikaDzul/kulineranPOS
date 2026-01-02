@@ -93,7 +93,7 @@ export default {
       loading: false,
       backendUrl: "https://backend-kulineran-complited.vercel.app",
       frontendUrl: "https://cashierlogin.netlify.app",
-      frontendCulinary: "https://culinaryfoods.netlify.app", // QR BARU
+      frontendCulinary: "https://culinearnty.netlify.app/", // QR BARU
       logo: Logo,
     };
   },
