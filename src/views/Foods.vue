@@ -447,6 +447,13 @@ export default {
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   font-family: 'Poppins', sans-serif;
   padding-bottom: 80px; /* Space for footer/fab */
+  padding-top: 100px; /* Prevent fixed navbar overlap */
+}
+
+@media (max-width: 576px) {
+  .foods-page {
+    padding-top: 120px; /* More space for mobile header */
+  }
 }
 
 .custom-container {
@@ -459,6 +466,20 @@ export default {
   background: -webkit-linear-gradient(45deg, #1a202c, #4a5568);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+@media (max-width: 576px) {
+  .header-section {
+    text-align: center !important;
+  }
+  .page-title {
+    font-size: 1.5rem; /* Smaller title */
+  }
+  .current-date {
+    font-size: 0.9rem; /* Smaller date */
+    display: block;
+    margin-top: 5px;
+  }
 }
 
 /* Glass Panel */

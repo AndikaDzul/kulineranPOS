@@ -36,7 +36,7 @@
         <label>Pilih Nomor Meja</label>
         <div class="denah-meja mt-2">
           <div
-            v-for="meja in totalMeja"
+            v-for="meja in computedMejaList"
             :key="meja.id"
             class="meja"
             :class="{
@@ -50,21 +50,50 @@
         </div>
       </div>
 
-      <!-- Tombol Pesan -->
-      <button 
-        class="btn btn-success w-100"
-        @click="tambahKeKeranjang"
-        :disabled="!noMeja"
-      >
-        🛒 Pesan
-      </button>
-    </div>
+      <!-- Tombol Pesan (Restored) -->
+      <div class="d-grid gap-2 mb-3">
+        <button class="btn btn-success" @click="tambahKeKeranjang">
+          <i class="fas fa-cart-plus"></i> Pesan
+        </button>
+      </div>
 
-    <!-- Isi Keranjang -->
-    <div v-if="cart.length" class="p-3 border-top mt-3">
-      <h5>🛍 Isi Keranjang</h5>
-      <table class="table table-sm">
-        <thead>
+      <!-- MOBILE VIEW: STACKED CARDS -->
+      <div class="d-md-none mobile-cart-list">
+        <div v-for="(item, index) in cart" :key="index" class="card p-3 mb-3 border-0 shadow-sm bg-light">
+          <!-- Header: Name & Price -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+             <h6 class="fw-bold mb-0 text-primary">{{ item.nama }}</h6>
+             <span class="badge bg-success">Rp {{ item.harga * item.jumlah }}</span>
+          </div>
+
+          <!-- Inputs Row 1: Qty & Table -->
+          <div class="row g-2 mb-2">
+             <div class="col-6">
+               <label class="small text-muted fw-bold">Jml</label>
+               <input type="number" v-model.number="item.jumlah" class="form-control" min="1" @change="simpanCart">
+             </div>
+             <div class="col-6">
+               <label class="small text-muted fw-bold">No Meja</label>
+               <input type="number" v-model.number="item.noMeja" class="form-control" min="1" @change="simpanCart">
+             </div>
+          </div>
+
+          <!-- Inputs Row 2: Notes -->
+          <div class="mb-3">
+             <label class="small text-muted fw-bold">Keterangan</label>
+             <input type="text" v-model="item.keterangan" class="form-control" placeholder="Contoh: Pedas, tanpa sayur..." @change="simpanCart">
+          </div>
+
+          <!-- Action -->
+          <button class="btn btn-outline-danger w-100" @click="hapusItem(index)">
+            <i class="fas fa-trash-alt me-2"></i> Hapus Pesanan
+          </button>
+        </div>
+      </div>
+
+      <!-- DESKTOP VIEW: TABLE -->
+      <table class="table table-sm d-none d-md-table table-hover">
+        <thead class="table-light">
           <tr>
             <th>Produk</th>
             <th>Jumlah</th>
@@ -124,7 +153,11 @@
 
 <script>
 export default {
-  props: ["product"],
+  props: {
+    product: Object,
+    mejaList: { type: Array, default: null },
+    isExternal: { type: Boolean, default: false }
+  },
   data() {
     return {
       jumlah: 1,
@@ -150,11 +183,20 @@ export default {
       } catch (e) {
         return "https://via.placeholder.com/300?text=Image+Not+Found";
       }
+    },
+    computedMejaList() {
+      if (this.mejaList) {
+        // Normalize: if number, convert to object. If object, use as is.
+        return this.mejaList.map(m => (typeof m === 'object' ? m : { id: m, terisi: false }));
+      }
+      return this.totalMeja;
     }
   },
   mounted() {
     this.loadCart();
-    this.generateMeja();
+    if (!this.mejaList) {
+      this.generateMeja();
+    }
   },
   methods: {
     generateMeja() {
@@ -171,6 +213,20 @@ export default {
     tambahKeKeranjang() {
       if (!this.noMeja) {
         this.showToastMessage();
+        return;
+      }
+
+      if (this.isExternal) {
+        this.$emit('orderPlaced', {
+          product: this.product,
+          jumlah: this.jumlah,
+          keterangan: this.keterangan,
+          noMeja: this.noMeja
+        });
+        // Reset input
+        this.jumlah = 1;
+        this.keterangan = "";
+        this.noMeja = null;
         return;
       }
 

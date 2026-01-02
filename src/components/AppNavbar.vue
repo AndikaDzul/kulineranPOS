@@ -3,23 +3,31 @@
     <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg premium-navbar shadow-lg fixed-top">
       <div class="container">
+        <!-- TOGGLER MOBILE -->
+        <!-- MOBILE TOGGLER & MENU CONTAINER -->
+        <div class="d-flex align-items-center">
+             <button
+              class="navbar-toggler custom-toggler me-2"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarContent"
+              aria-controls="navbarContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- TOMBOL MENU (Gold Gradient & Pulse for 'Cool' Effect) -->
+            <button class="btn btn-menu-premium me-2" @click="showGuide = true">
+              <i class="bi bi-journal-text fs-4 text-dark"></i>
+            </button>
+        </div>
+
         <!-- BRAND -->
         <router-link class="navbar-brand brand-text" to="/home">
           🍽️ Kart's Foods
         </router-link>
-
-        <!-- TOGGLER MOBILE -->
-        <button
-          class="navbar-toggler custom-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarContent"
-          aria-controls="navbarContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
 
         <!-- NAVBAR CONTENT -->
         <div class="collapse navbar-collapse" id="navbarContent">
@@ -145,6 +153,35 @@
       </div>
     </div>
 
+    <!-- MODAL TATA CARA MESAN (GUIDE) -->
+    <div v-if="showGuide" class="guide-modal-overlay" @click.self="showGuide = false">
+      <div class="guide-modal-content shadow-lg">
+        <div class="guide-header">
+          <div class="d-flex align-items-center">
+            <h5 class="mb-0 fw-bold me-2">📖 Tata Cara Memesan</h5>
+            <button class="btn btn-sm btn-light rounded-circle text-primary" @click="readGuide" title="Bacakan Tata Cara">
+              🔊
+            </button>
+          </div>
+          <button class="btn-close btn-close-white" @click="showGuide = false"></button>
+        </div>
+        <div class="guide-body">
+          <ol class="list-group list-group-numbered list-group-flush text-start">
+            <li class="list-group-item bg-transparent text-dark">Login ke akun Anda.</li>
+            <li class="list-group-item bg-transparent text-dark">Pilih menu favorit di halaman <strong>Foods</strong> atau <strong>Minuman</strong>.</li>
+            <li class="list-group-item bg-transparent text-dark">Klik tombol keranjang atau "Pesan" pada menu.</li>
+            <li class="list-group-item bg-transparent text-dark">Buka ikon <strong>Keranjang</strong> di pojok kanan atas.</li>
+            <li class="list-group-item bg-transparent text-dark">Periksa pesanan, lalu klik <strong>Checkout</strong>.</li>
+            <li class="list-group-item bg-transparent text-dark">Tunggu pesanan diantar ke meja Anda! 🚀</li>
+          </ol>
+          <div class="mt-4 text-center">
+            <p class="text-muted small">Selamat menikmati hidangan di Kart's Foods!</p>
+            <button class="btn btn-primary w-100" @click="showGuide = false">Mengerti</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -161,7 +198,14 @@ export default {
       showChatbot: false,
       chatInput: "",
       messages: [],
+      
+      // Guide Modal
+      showGuide: false,
     };
+  },
+
+  mounted() {
+    this.checkWelcome();
   },
 
   created() {
@@ -266,6 +310,35 @@ export default {
       // FALLBACK
       return "Maaf kak, saya bot otomatis jadi belum mengerti itu. 😅\nCoba tanya:\n- 'Cara pesan gimana?'\n- 'Menu apa aja?'\n- 'Buka jam berapa?'\n- 'Lokasi dimana?'";
     },
+
+    checkWelcome() {
+      const shouldWelcome = localStorage.getItem("welcome_msg");
+      if (shouldWelcome) {
+        // Clear flag
+        localStorage.removeItem("welcome_msg");
+        
+        // Show Guide
+        this.showGuide = true;
+
+        // Play Audio
+        this.playAudio("Selamat datang di Karts Foods");
+      }
+    },
+
+    playAudio(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel(); // Stop previous
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID'; // Bahasa Indonesia
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      }
+    },
+
+    readGuide() {
+      const text = "Tata Cara Memesan. Satu, Login ke akun Anda. Dua, Pilih menu favorit di halaman Foods atau Minuman. Tiga, Klik tombol keranjang atau Pesan pada menu. Empat, Buka ikon Keranjang di pojok kanan atas. Lima, Periksa pesanan, lalu klik Checkout. Enam, Tunggu pesanan diantar ke meja Anda! Selamat menikmati.";
+      this.playAudio(text);
+    },
   },
 
   computed: {
@@ -302,8 +375,16 @@ export default {
   color: #ffd700 !important;
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
   transition: transform 0.2s ease;
+  white-space: nowrap; /* Prevent wrapping */
 }
 .premium-navbar .navbar-brand:hover { transform: scale(1.05); }
+
+@media (max-width: 576px) {
+  .premium-navbar .navbar-brand {
+    font-size: 1.1rem; /* Smaller on mobile */
+    margin-right: auto; /* Push push right items */
+  }
+}
 
 .premium-link { color: #f2f2f2 !important; font-weight: 500; transition: all 0.3s ease; }
 .premium-link:hover { color: #ffd700 !important; text-shadow: 0 0 8px rgba(255, 215, 0, 0.7); transform: translateY(-2px); }
@@ -366,5 +447,91 @@ export default {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   backdrop-filter: blur(3px); background: rgba(14, 92, 194, 0.5);
   z-index: 9999; display: flex; justify-content: center; align-items: center;
+}
+
+/* Custom Toggler (Gold) */
+.custom-toggler {
+  border-color: #ffd700 !important;
+}
+.custom-toggler .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 215, 0, 1)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") !important;
+}
+
+/* MENU BUTTON PREMIUM (Cool Gold Gradient + Pulse) */
+.btn-menu-premium {
+  background: linear-gradient(135deg, #FFD700 0%, #FDB931 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+  animation: pulse-gold 2s infinite;
+}
+.btn-menu-premium:hover {
+  background: linear-gradient(135deg, #ffdf33 0%, #ffc107 100%);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+}
+.btn-menu-premium:active {
+  transform: scale(0.95);
+}
+
+@keyframes pulse-gold {
+  0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+}
+
+/* GUIDE MODAL OVERLAY */
+.guide-modal-overlay {
+  position: fixed;
+  top: 0; 
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7); /* Darker overlay */
+  backdrop-filter: blur(5px);
+  z-index: 2050;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px; /* Cushioning for mobile */
+  animation: fadeIn 0.3s;
+}
+
+.guide-modal-content {
+  background: white;
+  width: 100%;
+  max-width: 480px; /* Slightly tighter width */
+  border-radius: 20px; /* More modern rounded */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh; /* Prevent overflow on small screens */
+  animation: slideUp 0.3s ease-out;
+}
+
+.guide-header {
+  background: #141414; /* Dark theme header to contrast Gold actions or match theme */
+  border-bottom: 3px solid #ffd700;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.guide-body {
+  padding: 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll mobile */
+}
+
+.guide-body li {
+  font-size: 0.95rem;
+  margin-bottom: 5px;
 }
 </style>

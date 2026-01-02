@@ -57,11 +57,18 @@
         </button>
       </div>
 
-      <!-- QR di paling bawah -->
+      <!-- QR 1 -->
       <div class="qr-box text-center mt-4 p-3 shadow-sm rounded">
-        <h6 class="fw-bold mb-2">Akses Cepat via QR Code</h6>
+        <h6 class="fw-bold mb-2">Akses Cepat ke Website Login</h6>
         <qrcode-vue :value="frontendUrl" :size="120" level="H" />
         <p class="small text-muted mt-2">{{ frontendUrl }}</p>
+      </div>
+
+      <!-- QR 2 (BARU DITAMBAH) -->
+      <div class="qr-box text-center mt-3 p-3 shadow-sm rounded">
+        <h6 class="fw-bold mb-2">Akses Cepat ke Culinary Foods</h6>
+        <qrcode-vue :value="frontendCulinary" :size="120" level="H" />
+        <p class="small text-muted mt-2">{{ frontendCulinary }}</p>
       </div>
 
       <!-- Loading -->
@@ -86,6 +93,7 @@ export default {
       loading: false,
       backendUrl: "https://backend-kulineran-complited.vercel.app",
       frontendUrl: "https://cashierlogin.netlify.app",
+      frontendCulinary: "https://culinaryfoods.netlify.app", // QR BARU
       logo: Logo,
     };
   },
@@ -107,6 +115,10 @@ export default {
 
         localStorage.setItem("auth", data.access_token);
         localStorage.setItem("user", JSON.stringify(data.user));
+        
+        // Trigger Audio Greeting on next page
+        localStorage.setItem("welcome_msg", "true");
+
         this.$router.push("/home");
       } catch (err) {
         alert(err.message);
